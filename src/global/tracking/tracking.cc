@@ -561,6 +561,21 @@ void InitPlugin(JApplication* app) {
                                                             },
                                                             app));
 
+  // Project B0 tracks onto the front face of the B0 ECal crystals, for track-cluster matching.
+  // The disc is perpendicular to z, while the B0 ECal is tilted by the crossing angle (about
+  // 3 mm in z across its face). Its radius covers the B0 ECal, which is centred at |x| =
+  // |B0ECal_xcenter| and reaches about 320 mm from the z axis.
+  app->Add(new JOmniFactoryGeneratorT<TrackPropagation_factory>(
+      "B0ECalTrackPropagator",
+      {"B0TrackerCKFTracks", "B0TrackerCKFActsTrackStates", "B0TrackerCKFActsTracks"},
+      {"B0ECalTrackProjections"},
+      {.target_surfaces{
+          eicrecon::DiscSurfaceConfig{.id   = "B0ECal_ID",
+                                      .zmin = "B0ECal_zcenter - B0ECal_CrystalModule_length_a / 2",
+                                      .rmin = 0.0,
+                                      .rmax = "2 * abs(B0ECal_xcenter)"}}},
+      app));
+
   // COMBINED TRACKING
 
   // Use both central and B0 tracks for vertexing

@@ -11,6 +11,7 @@
 #include <edm4eic/MCRecoParticleAssociation.h>
 #include <edm4eic/MCRecoParticleLinkCollection.h>
 #include <edm4eic/ReconstructedParticle.h>
+#include <edm4eic/TrackClusterMatch.h>
 #include <edm4hep/MCParticle.h>
 #include <edm4hep/Vector3f.h>
 #include <podio/detail/Link.h>
@@ -259,6 +260,19 @@ void InitPlugin(JApplication* app) {
       "HcalEndcapNTrackClusterMatches", {"CalorimeterTrackProjections", "HcalEndcapNClusters"},
       {"HcalEndcapNTrackClusterMatches"}, {.calo_id = "HcalEndcapN_ID"}, app));
 
+  // Far forward
+  app->Add(new JOmniFactoryGeneratorT<TrackClusterMatch_factory>(
+      "B0ECalTrackClusterMatches", {"B0ECalTrackProjections", "B0ECalClusters"},
+      {"B0ECalTrackClusterMatches"}, {.matching_distance = 0.1, .calo_id = "B0ECal_ID"}, app));
+
+  // B0 ECal clusters matched to a B0 track are charged, not neutral candidates
+  app->Add(
+      new JOmniFactoryGeneratorT<FilterMatching_factory<
+          edm4eic::Cluster, [](auto* obj) { return obj->getObjectID(); },
+          edm4eic::TrackClusterMatch, [](auto* obj) { return obj->getCluster().getObjectID(); }>>(
+          "B0ECalTrackMatchedClusters", {"B0ECalClusters", "B0ECalTrackClusterMatches"},
+          {"B0ECalTrackMatchedClusters", "B0ECalTrackUnmatchedClusters"}, app));
+
   app->Add(new JOmniFactoryGeneratorT<TransformBreitFrame_factory>(
       "ReconstructedBreitFrameParticles",
       {"MCParticles", "InclusiveKinematicsElectron", "ReconstructedParticles"},
@@ -266,7 +280,8 @@ void InitPlugin(JApplication* app) {
 
   app->Add(new JOmniFactoryGeneratorT<FarForwardNeutralsReconstruction_factory>(
       "ReconstructedFarForwardNeutrals",
-      {"HcalFarForwardZDCClusters", "B0ECalClusters", "EcalEndcapPClusters", "LFHCALClusters"},
+      {"HcalFarForwardZDCClusters", "B0ECalTrackUnmatchedClusters", "EcalEndcapPClusters",
+       "LFHCALClusters"},
       {"ReconstructedHcalFarForwardZDCNeutrals", "ReconstructedB0EcalNeutrals",
        "ReconstructedEcalEndcapPNeutrals", "ReconstructedLFHCALNeutrals"},
       {.offsetPositionName               = "HcalFarForwardZDC_SiPMonTile_r_pos",

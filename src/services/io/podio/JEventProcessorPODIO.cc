@@ -356,6 +356,7 @@ JEventProcessorPODIO::JEventProcessorPODIO() {
 
       // Track projections
       "CalorimeterTrackProjections",
+      "B0ECalTrackProjections",
 
       // Ecal stuff
       "EcalEndcapNRawHits",
@@ -492,6 +493,7 @@ JEventProcessorPODIO::JEventProcessorPODIO() {
       "HcalBarrelTrackClusterMatches",
       "EcalEndcapNTrackClusterMatches",
       "HcalEndcapNTrackClusterMatches",
+      "B0ECalTrackClusterMatches",
 
       // energy flow
       "ReconstructedNeutralParticlesZero",
