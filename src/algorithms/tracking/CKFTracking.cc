@@ -210,7 +210,9 @@ public:
       : m_cfg(cfg), m_log(std::move(log)) {}
 
   Result operator()(const TrackProxy& track, const TrackStateProxy& trackState) const {
-    if (!trackState.typeFlags().hasMeasurement() || !trackState.hasFiltered()) {
+    // States without a measurement are checked too: the fit can diverge in material, and the next
+    // measurement can pull the variance back below the limit.
+    if (!trackState.hasFiltered()) {
       return Result::Continue;
     }
 
