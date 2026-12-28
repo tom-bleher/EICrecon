@@ -562,9 +562,11 @@ void CKFTracking::process(const Input& input, const Output& output) const {
         continue;
       }
 
+      // Tracks are found from the inside out. The last measurement can be closer to the reference
+      // surface, but from there the track would cross the material behind the detector.
       auto extrapolationResult = Acts::extrapolateTrackToReferenceSurface(
           track, *pSurface, extrapolator, extrapolationOptions,
-          Acts::TrackExtrapolationStrategy::firstOrLast, acts_logger());
+          Acts::TrackExtrapolationStrategy::first, acts_logger());
 
       if (!extrapolationResult.ok()) {
         debug("Extrapolation for seed {} and track {} failed with error {}", iseed, track.index(),
