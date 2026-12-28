@@ -530,6 +530,10 @@ void InitPlugin(JApplication* app) {
       },
       {
           .numMeasurementsMin = 3,
+          // Mostly protons. With the pion hypothesis, the expected arrival times of slow protons
+          // are wrong and their hits fail the chi2 cut once time is used.
+          .particleHypothesisPdg = 2212,
+          .timeReadouts          = {"B0TrackerHits"},
       },
       app));
 
