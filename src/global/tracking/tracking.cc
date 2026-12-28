@@ -580,6 +580,68 @@ void InitPlugin(JApplication* app) {
                                                             },
                                                             app));
 
+  // Variant of B0TrackerCKF tracking that includes measurement time in the calibration. B0 tracks are
+  // mostly protons: with the pion hypothesis, the expected arrival times of slow protons are wrong.
+  app->Add(new JOmniFactoryGeneratorT<CKFTracking_factory>(
+      "B0TrackerCKFTimeTrajectories", {"B0TrackerSeeds", "B0TrackerMeasurements"},
+      {
+          "B0TrackerCKFTimeActsTrackStatesUnfiltered",
+          "B0TrackerCKFTimeActsTracksUnfiltered",
+      },
+      {
+          .numMeasurementsMin    = 3,
+          .particleHypothesisPdg = 2212,
+          .timeReadouts          = {"B0TrackerHits"},
+      },
+      app));
+
+  app->Add(new JOmniFactoryGeneratorT<ActsToTracks_factory>(
+      "B0TrackerCKFTimeTracksUnfiltered",
+      {
+          "B0TrackerMeasurements",
+          "B0TrackerSeeds",
+          "B0TrackerCKFTimeActsTrackStatesUnfiltered",
+          "B0TrackerCKFTimeActsTracksUnfiltered",
+          "B0TrackerRawHitAssociations",
+      },
+      {
+          "B0TrackerCKFTimeTrajectoriesUnfiltered",
+          "B0TrackerCKFTimeTrackParametersUnfiltered",
+          "B0TrackerCKFTimeTracksUnfiltered",
+          "B0TrackerCKFTimeTrackUnfilteredLinks",
+          "B0TrackerCKFTimeTrackUnfilteredAssociations",
+      },
+      app));
+
+  app->Add(new JOmniFactoryGeneratorT<AmbiguitySolver_factory>(
+      "B0TrackerCKFTimeAmbiguityResolutionSolver",
+      {"B0TrackerCKFTimeActsTrackStatesUnfiltered", "B0TrackerCKFTimeActsTracksUnfiltered"},
+      {
+          "B0TrackerCKFTimeActsTrackStates",
+          "B0TrackerCKFTimeActsTracks",
+      },
+      {
+          .n_measurements_min = 3,
+      },
+      app));
+
+  app->Add(new JOmniFactoryGeneratorT<ActsToTracks_factory>("B0TrackerCKFTimeTracks",
+                                                            {
+                                                                "B0TrackerMeasurements",
+                                                                "B0TrackerSeeds",
+                                                                "B0TrackerCKFTimeActsTrackStates",
+                                                                "B0TrackerCKFTimeActsTracks",
+                                                                "B0TrackerRawHitAssociations",
+                                                            },
+                                                            {
+                                                                "B0TrackerCKFTimeTrajectories",
+                                                                "B0TrackerCKFTimeTrackParameters",
+                                                                "B0TrackerCKFTimeTracks",
+                                                                "B0TrackerCKFTimeTrackLinks",
+                                                                "B0TrackerCKFTimeTrackAssociations",
+                                                            },
+                                                            app));
+
   // COMBINED TRACKING
 
   // Use both central and B0 tracks for vertexing

@@ -334,6 +334,16 @@ JEventProcessorPODIO::JEventProcessorPODIO() {
       "B0TrackerCKFTracksUnfiltered",
       "B0TrackerCKFTrackUnfilteredLinks",
       "B0TrackerCKFTrackUnfilteredAssociations",
+      "B0TrackerCKFTimeTrajectoriesUnfiltered",
+      "B0TrackerCKFTimeTracksUnfiltered",
+      "B0TrackerCKFTimeTrackUnfilteredLinks",
+      "B0TrackerCKFTimeTrackUnfilteredAssociations",
+      "B0TrackerCKFTimeTrackParametersUnfiltered",
+      "B0TrackerCKFTimeTrajectories",
+      "B0TrackerCKFTimeTracks",
+      "B0TrackerCKFTimeTrackLinks",
+      "B0TrackerCKFTimeTrackAssociations",
+      "B0TrackerCKFTimeTrackParameters",
 
       "CentralAndB0TrackVertices",
 
