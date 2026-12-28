@@ -31,10 +31,12 @@ void InitPlugin(JApplication* app) {
       app));
 
   // Convert raw digitized hits into hits with geometry info (ready for tracking)
+  // The assumed time resolution is larger than the simulated one, so that tracks keep hits that are
+  // late or measured less precisely.
   app->Add(new JOmniFactoryGeneratorT<TrackerHitReconstruction_factory>(
       "B0TrackerRecHits", {"B0TrackerRawHits"}, {"B0TrackerRecHits"},
       {
-          .timeResolution = 30 * edm4eic::unit::ps,
+          .timeResolution = 100 * edm4eic::unit::ps,
       },
       app));
 }
