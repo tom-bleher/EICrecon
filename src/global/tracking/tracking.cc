@@ -466,6 +466,9 @@ void InitPlugin(JApplication* app) {
       },
       {
           .numMeasurementsMin = 3,
+          // Negative tracks bend back towards the beam, so the last measurement can be closer.
+          // From there they would cross the material behind the B0.
+          .extrapolateFromFirstMeasurement = true,
       },
       app));
 
@@ -530,6 +533,9 @@ void InitPlugin(JApplication* app) {
       },
       {
           .numMeasurementsMin = 3,
+          // Negative tracks bend back towards the beam, so the last measurement can be closer.
+          // From there they would cross the material behind the B0.
+          .extrapolateFromFirstMeasurement = true,
       },
       app));
 

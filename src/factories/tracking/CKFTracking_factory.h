@@ -45,6 +45,10 @@ private:
   ParameterRef<std::size_t> m_numMeasurementsMin{
       this, "NumMeasurementsMin", config().numMeasurementsMin,
       "Minimum number of measurements for ACTS CKF tracking"};
+  ParameterRef<bool> m_extrapolateFromFirstMeasurement{
+      this, "ExtrapolateFromFirstMeasurement", config().extrapolateFromFirstMeasurement,
+      "Extrapolate finished tracks to the reference surface from the first measurement instead of "
+      "the closer one of the first and the last"};
   ParameterRef<int> m_particleHypothesisPdg{
       this, "ParticleHypothesisPdg", config().particleHypothesisPdg,
       "PDG code of the particle hypothesis for the initial track parameters (sign is ignored)"};

@@ -564,7 +564,9 @@ void CKFTracking::process(const Input& input, const Output& output) const {
 
       auto extrapolationResult = Acts::extrapolateTrackToReferenceSurface(
           track, *pSurface, extrapolator, extrapolationOptions,
-          Acts::TrackExtrapolationStrategy::firstOrLast, acts_logger());
+          m_cfg.extrapolateFromFirstMeasurement ? Acts::TrackExtrapolationStrategy::first
+                                                : Acts::TrackExtrapolationStrategy::firstOrLast,
+          acts_logger());
 
       if (!extrapolationResult.ok()) {
         debug("Extrapolation for seed {} and track {} failed with error {}", iseed, track.index(),

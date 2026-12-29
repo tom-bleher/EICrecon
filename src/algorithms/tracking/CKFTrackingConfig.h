@@ -38,6 +38,10 @@ struct CKFTrackingConfig {
 
   std::size_t numMeasurementsMin = 4;
 
+  /// Extrapolate finished tracks to the reference surface from the first measurement. Otherwise
+  /// from the first or the last one, whichever is closer.
+  bool extrapolateFromFirstMeasurement = false;
+
   /// PDG code of the particle hypothesis assigned to the initial track parameters, used for
   /// material effects during propagation. Sign is ignored. Default: charged pion.
   /// With useSeedParticleHypothesis, this is the fallback for seeds without a usable PDG code.
