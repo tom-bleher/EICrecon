@@ -72,6 +72,10 @@ void InitPlugin(JApplication* app) {
           .hit2layer    = 1,
 
           .readout = "ForwardOffMTrackerHits",
+
+          // There is only a matrix for 130 GeV. At other beam momenta the output is empty, so that
+          // ReconstructedChargedLambdas can still use the B0 and Roman Pot tracks.
+          .requireMatchingMatrix = false,
       },
       app));
 
