@@ -3,6 +3,7 @@
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 
 #include "algorithms/digi/SiliconChargeSharing.h"
 
@@ -43,4 +44,20 @@ TEST_CASE("SiliconChargeSharing::integralGaus integrates a normal distribution",
   REQUIRE(SiliconChargeSharing::integralGaus(0.F, 0.F, -1.F, 0.F) +
               SiliconChargeSharing::integralGaus(0.F, 0.F, 0.F, 1.F) ==
           1.F);
+}
+
+TEST_CASE("SiliconChargeSharing::exponentialResponse falls off from the edge of the metal",
+          "[SiliconChargeSharing]") {
+  // 150 um metal, lambda = 160 um, in mm
+  const auto response = [](float dx, float dy) {
+    return SiliconChargeSharing::exponentialResponse(dx, dy, 0.15F, 0.15F, 0.16F);
+  };
+  REQUIRE(response(0.F, 0.F) == 1.F);
+  REQUIRE(response(0.07F, -0.07F) == 1.F);
+  // Halfway between two pads of 500 um pitch both see the same signal
+  REQUIRE(response(0.25F, 0.F) == Catch::Approx(std::exp(-0.175F / 0.16F)));
+  REQUIRE(response(-0.25F, 0.F) == response(0.25F, 0.F));
+  REQUIRE(response(0.F, 0.25F) == response(0.25F, 0.F));
+  // At a corner the distance is measured diagonally
+  REQUIRE(response(0.25F, 0.25F) == Catch::Approx(std::exp(-std::hypot(0.175F, 0.175F) / 0.16F)));
 }

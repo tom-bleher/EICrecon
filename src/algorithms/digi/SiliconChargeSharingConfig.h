@@ -17,6 +17,12 @@ struct SiliconChargeSharingConfig {
   float sigma_sharingx;
   float sigma_sharingy;
   float min_edep;
+  // If lambda > 0, the response of an AC-LGAD pad is used instead of the Gaussian: the full signal on
+  // the metal of the pad, and exp(-d/lambda) at a distance d from its edge. The signals of the pads
+  // do not add up to the deposited energy. DD4hep length units.
+  float lambda  = 0;
+  float metal_x = 0;
+  float metal_y = 0;
   std::string readout;
 };
 

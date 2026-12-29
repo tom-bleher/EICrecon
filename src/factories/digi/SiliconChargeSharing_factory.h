@@ -25,6 +25,9 @@ private:
   ParameterRef<float> m_sigma_sharingx{this, "sigmaSharingX", config().sigma_sharingx};
   ParameterRef<float> m_sigma_sharingy{this, "sigmaSharingY", config().sigma_sharingy};
   ParameterRef<float> m_min_edep{this, "minEDep", config().min_edep};
+  ParameterRef<float> m_lambda{this, "lambda", config().lambda};
+  ParameterRef<float> m_metal_x{this, "metalX", config().metal_x};
+  ParameterRef<float> m_metal_y{this, "metalY", config().metal_y};
   ParameterRef<std::string> m_readout{this, "readout", config().readout};
   ParameterRef<eicrecon::SiliconChargeSharingConfig::ESigmaMode> m_sigma_mode{this, "sigmaMode",
                                                                               config().sigma_mode};

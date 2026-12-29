@@ -44,6 +44,10 @@ public:
   /// adjacent intervals additive.
   static float integralGaus(float mean, float sd, float low_lim, float up_lim);
 
+  /// Signal of a pad relative to a hit on its metal, for a hit at (dx, dy) from the pad centre:
+  /// exp(-d/lambda) with the distance d to the metal, which is metal_x times metal_y.
+  static float exponentialResponse(float dx, float dy, float metal_x, float metal_y, float lambda);
+
 private:
   void findAllNeighborsInSensor(const dd4hep::rec::CellID testCellID,
                                 std::unordered_set<dd4hep::rec::CellID>& tested_cells,

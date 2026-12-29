@@ -21,6 +21,7 @@
 #include <TGeoMatrix.h>
 #include <algorithms/geo.h>
 #include <edm4hep/Vector3d.h>
+#include <algorithm>
 #include <cmath>
 #include <gsl/pointers>
 #include <numbers>
@@ -156,6 +157,14 @@ float SiliconChargeSharing::integralGaus(float mean, float sd, float low_lim, fl
   return up - low;
 }
 
+// Signal of an AC-LGAD pad relative to a hit on its metal
+float SiliconChargeSharing::exponentialResponse(float dx, float dy, float metal_x, float metal_y,
+                                                float lambda) {
+  const float gap_x = std::max(std::abs(dx) - 0.5F * metal_x, 0.F);
+  const float gap_y = std::max(std::abs(dy) - 0.5F * metal_y, 0.F);
+  return std::exp(-std::hypot(gap_x, gap_y) / lambda);
+}
+
 // Convert cellID to local position
 dd4hep::Position SiliconChargeSharing::cell2LocalPosition(const dd4hep::rec::CellID& cell) const {
   auto position = m_seg->position(cell); // local position
@@ -180,6 +189,10 @@ dd4hep::Position SiliconChargeSharing::global2Local(const dd4hep::Position& glob
 float SiliconChargeSharing::energyAtCell(const double xDimension, const double yDimension,
                                          const dd4hep::Position localPos,
                                          const dd4hep::Position hitPos, const float edep) const {
+  if (m_cfg.lambda > 0) {
+    return edep * exponentialResponse(hitPos.x() - localPos.x(), hitPos.y() - localPos.y(),
+                                      m_cfg.metal_x, m_cfg.metal_y, m_cfg.lambda);
+  }
   auto sigma_sharingx = m_cfg.sigma_sharingx;
   auto sigma_sharingy = m_cfg.sigma_sharingy;
   if (m_cfg.sigma_mode == SiliconChargeSharingConfig::ESigmaMode::rel) {
