@@ -15,6 +15,11 @@ struct SiliconTrackerDigiConfig {
   double timeResolution = 8 * edm4eic::unit::ns;
   // if > 0, drop cells whose summed energy deposit is below this value
   double cellThreshold = 0 * edm4eic::unit::keV;
+  // Gaussian sigma of the electronic noise, added to the summed energy deposit of each cell with a
+  // hit before cellThreshold. Cells without a hit get no noise.
+  double noise = 0 * edm4eic::unit::keV;
+  // Charge counts per keV; the hit reconstruction needs the same value
+  double countsPerKeV = 1;
 };
 
 } // namespace eicrecon

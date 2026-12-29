@@ -9,5 +9,7 @@ namespace eicrecon {
 struct TrackerHitReconstructionConfig {
   // Assigned as TrackerHit::timeError; should match the digitization time smearing
   double timeResolution = 10 * edm4eic::unit::ns;
+  // Charge counts per keV; should match the digitization
+  double countsPerKeV = 1;
 };
 } // namespace eicrecon

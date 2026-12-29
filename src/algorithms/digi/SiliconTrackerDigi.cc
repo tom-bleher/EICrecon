@@ -35,6 +35,8 @@ void SiliconTrackerDigi::process(const SiliconTrackerDigi::Input& input,
   std::default_random_engine generator(seed);
   std::normal_distribution<double> gaussian;
 
+  const double counts_per_GeV = m_cfg.countsPerKeV * 1e6;
+
   // A map of unique cellIDs with temporary structure RawHit
   std::map<std::uint64_t, edm4eic::MutableRawTrackerHit> cell_hit_map;
   // summed energy deposit of each cell, for cellThreshold
@@ -69,7 +71,7 @@ void SiliconTrackerDigi::process(const SiliconTrackerDigi::Input& input,
     if (!cell_hit_map.contains(sim_hit.getCellID())) {
       // This cell doesn't have hits
       cell_hit_map[sim_hit.getCellID()] = {
-          sim_hit.getCellID(), (std::int32_t)std::llround(sim_hit.getEDep() * 1e6),
+          sim_hit.getCellID(), (std::int32_t)std::llround(sim_hit.getEDep() * counts_per_GeV),
           hit_time_stamp // ns->ps
       };
     } else {
@@ -83,11 +85,15 @@ void SiliconTrackerDigi::process(const SiliconTrackerDigi::Input& input,
 
       // sum deposited energy
       auto charge = hit.getCharge();
-      hit.setCharge(charge + (std::int32_t)std::llround(sim_hit.getEDep() * 1e6));
+      hit.setCharge(charge + (std::int32_t)std::llround(sim_hit.getEDep() * counts_per_GeV));
     }
   }
 
-  for (const auto& [cell_id, hit] : cell_hit_map) {
+  for (auto& [cell_id, hit] : cell_hit_map) {
+    if (m_cfg.noise > 0) {
+      cell_edep[cell_id] += gaussian(generator) * m_cfg.noise;
+      hit.setCharge(static_cast<std::int32_t>(std::llround(cell_edep[cell_id] * counts_per_GeV)));
+    }
     if (cell_edep[cell_id] < m_cfg.cellThreshold) {
       debug("  cell {} summed edep is below cellThreshold of {:.2f} [keV]", cell_id,
             m_cfg.cellThreshold / edm4eic::unit::keV);

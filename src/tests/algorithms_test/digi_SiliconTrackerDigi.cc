@@ -211,3 +211,35 @@ TEST_CASE("SiliconTrackerDigi: hits below threshold are dropped", "[SiliconTrack
   REQUIRE(out.raw_hits.size() == 1);
   CHECK(out.raw_hits[0].getCellID() == kOtherCellID);
 }
+
+TEST_CASE("SiliconTrackerDigi: noise smears the charge before the cell threshold",
+          "[SiliconTrackerDigi]") {
+  SiliconTrackerDigi algo("test_digi_noise");
+  SiliconTrackerDigiConfig cfg;
+  cfg.timeResolution = 0.0;
+  cfg.noise          = 0.5 * edm4eic::unit::keV;
+  cfg.countsPerKeV   = 10;
+  // At the energy deposit, so that the noise decides
+  cfg.cellThreshold = 10 * edm4eic::unit::keV;
+  algo.applyConfig(cfg);
+  algo.init();
+
+  edm4hep::EventHeaderCollection headers;
+  headers.create(1, 0);
+  edm4hep::MCParticleCollection mc_particles;
+  edm4hep::SimTrackerHitCollection sim_hits;
+  constexpr std::size_t n = 4000;
+  for (std::size_t i = 0; i < n; ++i) {
+    createSimHit(sim_hits, mc_particles, i, 10 * edm4eic::unit::keV, 1.0);
+  }
+  DigiOutput out;
+  run(algo, headers, sim_hits, out);
+
+  // Half of the cells pass, with the mean of the upper half of a Gaussian, 0.8 sigma
+  REQUIRE(static_cast<double>(out.raw_hits.size()) == Catch::Approx(n / 2.).epsilon(0.1));
+  double sum = 0;
+  for (const auto& hit : out.raw_hits) {
+    sum += hit.getCharge();
+  }
+  REQUIRE(sum / static_cast<double>(out.raw_hits.size()) == Catch::Approx(104.).margin(0.5));
+}

@@ -29,6 +29,8 @@ private:
   ParameterRef<double> m_threshold{this, "threshold", config().threshold};
   ParameterRef<double> m_timeResolution{this, "timeResolution", config().timeResolution};
   ParameterRef<double> m_cellThreshold{this, "cellThreshold", config().cellThreshold};
+  ParameterRef<double> m_noise{this, "noise", config().noise};
+  ParameterRef<double> m_countsPerKeV{this, "countsPerKeV", config().countsPerKeV};
 
 public:
   void Configure() {
